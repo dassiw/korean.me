@@ -1,40 +1,111 @@
-# YouTube Dual Subtitles + Flashcards (English / Korean)
+<div align="center">
 
-Two subtitle lines on the YouTube player (Korean on top, English below). Click any word to pause the video, see its translation and an example sentence, and save it to a flashcard folder. Study the cards on a separate review page.
+[![Chrome Extension](https://img.shields.io/badge/Chrome-Manifest_V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](manifest.json)
+[![Version](https://img.shields.io/badge/Version-1.4.0-10B981?style=for-the-badge)](manifest.json)
+[![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](content.js)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-## Install (unpacked)
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Remove the older version of this extension, then click **Load unpacked** and select this folder.
-3. Open a YouTube video with subtitles, click the extension icon and tick **Show dual subtitles**.
+# YouTube Dual Subtitles + Flashcards (EN / KR)
 
-## New tab Korean lesson
-Every new tab shows one Korean word from a 20-word lesson deck: Hangul, romanization, meaning, native pronunciation (press the speaker buttons, or keys **1** for the word and **2** for the sentence), an example sentence, a usage tip and a random background photo. Each new tab moves to the next word.
+**Watch YouTube with simultaneous Korean & English subtitles, click any word to translate & save, learn a Korean mini-lesson on every New Tab, and review with spaced repetition.**
 
-Press **+ Flashcards** (or key **3**) to save the word to a folder you choose. Saved words are reviewed on the Review page with the same 1-4 buttons as the rest of your cards.
+[Features](#-features) · [How It Works](#-how-it-works) · [Review Schedule](#-spaced-repetition-schedule) · [Quick Start](#-quick-start) · [Structure](#-project-structure)
 
-## Click a word
-- The video pauses and a card shows the word, romanization (Korean), translation, other meanings, the sentence it appeared in (both languages) and extra examples.
-- Pick a folder (or **New folder...**) and press **Add to flashcards**.
-- Close with the X or **Esc**; the video resumes if it was playing before you clicked. Pressing play also closes the card.
-- Korean words are translated to English, other words to Korean.
+</div>
 
-## Flashcard review page
-Open it from the popup (**Review flashcards**). Pick a folder or "All folders", press **Space** to show the answer, then rate:
+> Turns passive YouTube watching and browser New Tabs into active Korean immersion — with local-only flashcard storage (`chrome.storage.local`) and zero external accounts required.
 
-| Key | Button | Comes back |
-|---|---|---|
-| 1 | Repeat | in 45 seconds |
-| 2 | Hard | in 3 minutes |
-| 3 | Normal | in 10 minutes |
-| 4 | Good | 1 day (Good pressed 1-4 times), 1 week (5-10 times), 1 month (11 or more) |
+---
 
-The Good counter is per word and is not reset by the other buttons. The next card appears automatically when its time comes. The **Manage** tab creates, renames and deletes folders (deleting a folder moves its cards to Default) and lets you search, move and delete cards.
+## How It Works
 
-## Privacy and limits
-- Words and sentences you click, and (only when a video lacks one of the two languages) its subtitle lines, are sent to Google Translate's public web endpoint (no API key). It is unofficial and may be rate-limited or change.
-- Cards are stored only in this browser (`chrome.storage.local`); nothing is synced.
-- Auto-translated subtitle lines are machine quality.
+```text
+YouTube Watch Page (youtube.com/watch)
+  │
+  ├──► bridge.js (MAIN world)   ──► borrows player caption token / fetches tracks
+  ├──► content.js + cards.js    ──► dual-subtitle overlay (Korean top · English bottom)
+  └──► background.js            ──► translation fallback & messaging
+
+Track preference chain (per language):
+  1. Real YouTube caption track
+  2. YouTube's own auto-translation
+  3. Extension machine translation via Google Translate web endpoint
+
+Click any word ──► auto-pause ──► Hangul / romanization / meaning / context ──► Save to folder
+Every New Tab  ──► 20-word Korean mini-lesson (audio keys 1 / 2 · save key 3)
+Review Page    ──► spaced-repetition queue (Space to reveal · keys 1–4 to rate)
+```
+
+---
+
+## Features
+
+| Feature | Details |
+| --- | --- |
+| **Dual Subtitle Overlay** | Korean on top, English below directly on the YouTube player (`youtube.com/watch`) |
+| **Click-to-Translate Card** | Pauses video and shows the word, Korean romanization, translation, other meanings, the sentence it appeared in (both languages), and extra examples. Save to a folder (or create a new one); close with **X** / **Esc** to resume playback |
+| **Smart Language Direction** | Korean words translate to English; other words translate to Korean |
+| **New Tab Korean Lesson** | Every new tab shows one word from a 20-word lesson deck: Hangul, romanization, meaning, native pronunciation (**1** word, **2** sentence), example sentence, usage tip, random background photo, and **+ Flashcards** (**3**) |
+| **Flashcard Review & Manage** | Dedicated Review page (`review.html`) with folder filter / "All folders", automatic re-queuing when cards are due, plus a **Manage** tab to create, rename, and delete folders (moving cards to Default) and search, move, or delete cards |
+
+---
+
+## Spaced-Repetition Schedule
+
+Open from the extension popup (**Review flashcards**). Press **Space** to show the answer, then rate:
+
+| Key | Button | Next Review |
+| :---: | --- | --- |
+| `1` | **Repeat** | 45 seconds |
+| `2` | **Hard** | 3 minutes |
+| `3` | **Normal** | 10 minutes |
+| `4` | **Good** | 1 day (1–4× Good) → 1 week (5–10× Good) → 1 month (11+× Good) |
+
+> The **Good** counter is tracked per word and is **not** reset by the other buttons.
+
+---
+
+## Quick Start
+
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Remove any older version of this extension, then click **Load unpacked** and select this repository folder.
+3. Open a YouTube video with subtitles, click the extension icon, and tick **Show dual subtitles**.
+4. Open a new tab to preview the Korean mini-lesson (`newtab.html`).
+
+Requires Chrome **111+**.
+
+---
+
+## Project Structure
+
+```text
+korean.me/
+├── manifest.json       # Chrome Extension Manifest V3 (v1.4.0)
+├── bridge.js           # MAIN-world YouTube player token & caption bridge
+├── content.js          # Dual subtitle overlay & click-a-word logic
+├── cards.js            # Flashcard storage & helper utilities
+├── background.js       # MV3 service worker
+├── popup.html/js/css   # Extension toolbar popup (popup-dual.css included)
+├── review.html/js/css  # Spaced-repetition review & folder management page
+├── newtab.html/js/css  # New Tab Korean mini-lesson override
+├── lesson-words.js     # 20-word New Tab lesson deck
+├── LICENSE             # MIT License
+└── README.md
+```
+
+---
+
+## Privacy & Limits
+
+- Words/sentences you click (and subtitle lines only when a video lacks one of the two languages) are sent to Google Translate's public web endpoint (no API key). It is unofficial and may be rate-limited or change.
+- Flashcards are stored locally in `chrome.storage.local` — nothing is synced off your browser.
 - Works on `youtube.com/watch` pages (not Shorts or embeds).
-- If tracks stop loading after a YouTube change, `bridge.js` is the file to adjust.
-- YouTube now returns empty subtitle files unless the request carries the player's own access token. The extension borrows that token from the player (`bridge.js`). To get it, it may briefly switch captions on and off in the player the first time you use a video; your previous caption setting is restored. After updating the extension, reload any open YouTube tabs.
-- Dual subtitles need two languages. Order of preference for each line: a real YouTube track, then YouTube's own auto-translation, then **the extension translates the other line itself** (popup shows "machine-translated from English"). Translation starts at the part of the video you are watching and fills in the rest, so lines may appear a few seconds late at first. If the translation service refuses requests, that line shows as unavailable and, if both lines fail, YouTube's own captions come back.
+- YouTube requires the player's own access token to return subtitle files. `bridge.js` borrows that token (and may briefly toggle captions on/off on first load, then restores your setting). Reload open YouTube tabs after updating the extension.
+- If YouTube changes caption internals, `bridge.js` is the file to adjust.
+- Auto-translated lines are machine quality; if translation starts mid-video, it fills from the current timestamp outward (so lines may appear a few seconds late at first). If the translation service refuses requests, YouTube's own captions return as fallback.
+
+---
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).
